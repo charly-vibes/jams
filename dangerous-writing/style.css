@@ -1,0 +1,332 @@
+/* dangerous-writing — theme: michael (the grayscale ramp).
+ *
+ * Contract with tambor: the DOM backend paints token inks as
+ * var(--tambor-<role>) at paint time, so defining these custom properties
+ * re-themes the whole tambor surface with zero JS. The plain aliases
+ * (--bg, --ink, …) style the page furniture with the same values.
+ * Light/dark follows the OS.
+ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ── theme: michael (grayscale ramp, gate-derived) ─────────────── */
+
+:root {
+    --tambor-background: #f5f5f5;  /* bg    L 0.97 */
+    --tambor-foreground: #070707;  /* ink   L 0.13 */
+    --tambor-muted: #707070;       /* muted L 0.545 */
+    --tambor-accent: #2e2e2e;      /* strong L 0.30 */
+    --tambor-border: #8d8d8d;      /* faint L 0.645 */
+
+    --bg: #f5f5f5;
+    --ink: #070707;
+    --muted: #707070;
+    --accent: #2e2e2e;
+    --border: #8d8d8d;
+    --surface: #f5f5f5;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --tambor-background: #070707;
+        --tambor-foreground: #f5f5f5;
+        --tambor-muted: #7a7a7a;
+        --tambor-accent: #c4c4c4;
+        --tambor-border: #5d5d5d;
+
+        --bg: #070707;
+        --ink: #f5f5f5;
+        --muted: #7a7a7a;
+        --accent: #c4c4c4;
+        --border: #5d5d5d;
+        --surface: #070707;
+    }
+}
+
+/* ── base ──────────────────────────────────────────────────────── */
+
+/* The writing font lives on body: tambor's domMeasure reads the computed
+ * body font so layout measures exactly what the DOM spans paint. */
+body {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    transition: background 0.25s, color 0.25s;
+}
+
+.home-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 1.25rem;
+    line-height: 1;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    z-index: 20;
+}
+
+.home-link:hover { opacity: 1; }
+
+/* ── top bar ───────────────────────────────────────────────────── */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 1rem 0.5rem 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.85rem;
+}
+
+.brand {
+    color: var(--muted);
+    letter-spacing: 0.04em;
+}
+
+/* ── stage ─────────────────────────────────────────────────────── */
+
+#stage {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 1rem 0.5rem 2rem;
+    position: relative;
+}
+
+#app {
+    width: 100%;
+    min-height: 55vh;
+}
+
+/* the input surface is always focused while writing — the caret and the
+ * meter give the feedback, the browser ring would just box the page */
+#app > div:focus,
+#app > div:focus-visible {
+    outline: none;
+}
+
+/* corpus buttons are real <button>s sized by tambor's geometry (inline
+ * styles); only their ink comes from the page cascade so both themes
+ * and schemes dress them correctly */
+#app button {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--tambor-border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+#app button:hover {
+    background: var(--tambor-border);
+    color: var(--surface);
+}
+
+#app button:active {
+    filter: brightness(0.92);
+}
+
+/* ── overlays ──────────────────────────────────────────────────── */
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: var(--bg);
+    padding: 2rem 1rem;
+    gap: 1.2rem;
+    z-index: 10;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.overlay h1 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.tagline { color: var(--muted); font-size: 0.95rem; }
+.stats { color: var(--accent); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+
+.prompt-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem 0.9rem;
+    max-width: 480px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+#prompt-text { font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; }
+
+.difficulty {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* ── goal (fulfillment) selector ─────────────────────────────── */
+
+.goal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.goal-types { display: flex; gap: 0.5rem; }
+.goal-values { display: flex; gap: 0.4rem; }
+
+.goal-btn {
+    font: inherit;
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.goal-val {
+    font: inherit;
+    font-size: 0.78rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+
+.goal-btn.active,
+.goal-val.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    color: var(--ink);
+}
+
+/* an independent toggle (not a difficulty): hiding the text while
+ * writing combines with any grace duration */
+.toggle-btn {
+    font: inherit;
+    font-size: 0.82rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.toggle-btn.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    color: var(--ink);
+}
+
+.diff-btn {
+    font: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.diff-btn span { font-size: 0.72rem; color: var(--muted); }
+
+.diff-btn.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.primary-btn {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.7rem 1.6rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--surface);
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.primary-btn:hover { filter: brightness(1.1); }
+
+.ghost-btn {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.ghost-btn:hover { color: var(--ink); border-color: var(--ink); }
+
+.result-actions {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* ── snooze chip ───────────────────────────────────────────────── */
+
+#snooze-chip {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 30;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── footer ────────────────────────────────────────────────────── */
+
+footer {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 1rem 0.5rem 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); }
+footer a:hover { color: var(--ink); }
+footer .credit { display: block; margin-top: 0.35rem; font-size: 0.72rem; }

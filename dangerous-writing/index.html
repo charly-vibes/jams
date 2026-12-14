@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="michael">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dangerous-writing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="../" class="home-link">←</a>
+
+    <header class="topbar">
+        <span class="brand">dangerous-writing</span>
+    </header>
+
+    <main id="stage">
+        <div id="app" aria-label="Editor surface"></div>
+
+        <div id="snooze-chip" class="hidden">snoozed · <span id="snooze-count">5</span>s</div>
+
+        <section id="landing" class="overlay">
+            <h1>The Most Dangerous<br>Writing Prompt App</h1>
+            <p class="tagline">Write. Keep writing. If you stop, your words start to disappear.</p>
+            <div class="prompt-card">
+                <p id="prompt-text"></p>
+                <button id="shuffle-btn" class="ghost-btn">↻ shuffle</button>
+            </div>
+            <div class="goal">
+                <div class="goal-types" role="group" aria-label="Goal">
+                    <button class="goal-btn active" data-type="none">Free</button>
+                    <button class="goal-btn" data-type="words">Words</button>
+                    <button class="goal-btn" data-type="time">Time</button>
+                </div>
+                <div class="goal-values hidden" id="goal-words">
+                    <button class="goal-val" data-value="100">100</button>
+                    <button class="goal-val" data-value="250">250</button>
+                    <button class="goal-val" data-value="500">500</button>
+                    <button class="goal-val" data-value="1000">1000</button>
+                </div>
+                <div class="goal-values hidden" id="goal-time">
+                    <button class="goal-val" data-value="300">5 min</button>
+                    <button class="goal-val" data-value="600">10 min</button>
+                    <button class="goal-val" data-value="900">15 min</button>
+                    <button class="goal-val" data-value="1800">30 min</button>
+                </div>
+            </div>
+            <div class="difficulty" role="group" aria-label="Difficulty">
+                <button class="diff-btn" data-grace="10000">Chill<span>10 s</span></button>
+                <button class="diff-btn active" data-grace="5000">Brave<span>5 s</span></button>
+                <button class="diff-btn" data-grace="3000">Insane<span>3 s</span></button>
+            </div>
+            <button id="blind-toggle" class="toggle-btn" aria-pressed="false">··· hide text while writing</button>
+            <button id="start-btn" class="primary-btn">Start writing</button>
+        </section>
+
+        <section id="result" class="overlay hidden">
+            <h1 id="result-title"></h1>
+            <p id="result-copy" class="tagline"></p>
+            <p id="result-stats" class="stats"></p>
+            <div class="result-actions">
+                <button id="again-btn" class="primary-btn">Write again</button>
+                <button id="download-btn" class="ghost-btn">⬇ download</button>
+                <button id="copy-btn" class="ghost-btn">⧉ copy</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <a href="https://github.com/charly-vibes/jams/tree/main/dangerous-writing" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+        <span class="credit">editor surface built with <a href="https://github.com/charly-vibes/tambor" target="_blank" rel="noopener noreferrer">tambor</a> · theme: <a href="https://github.com/charly-vibes/michael" target="_blank" rel="noopener noreferrer">michael</a></span>
+    </footer>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
