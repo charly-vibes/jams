@@ -23,7 +23,10 @@
             <p class="tagline">Write. Keep writing. If you stop, your words start to disappear.</p>
             <div class="prompt-card">
                 <p id="prompt-text"></p>
-                <button id="shuffle-btn" class="ghost-btn">↻ shuffle</button>
+                <div class="prompt-actions">
+                    <button id="shuffle-btn" class="ghost-btn">↻ shuffle</button>
+                    <button id="no-prompt-btn" class="ghost-btn" aria-pressed="false">∅ no prompt</button>
+                </div>
             </div>
             <div class="goal">
                 <div class="goal-types" role="group" aria-label="Goal">
@@ -57,6 +60,7 @@
             <h1 id="result-title"></h1>
             <p id="result-copy" class="tagline"></p>
             <p id="result-stats" class="stats"></p>
+            <pre id="result-text" class="result-text" hidden></pre>
             <div class="result-actions">
                 <button id="again-btn" class="primary-btn">Write again</button>
                 <button id="download-btn" class="ghost-btn">⬇ download</button>

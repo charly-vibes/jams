@@ -175,6 +175,24 @@ body {
 }
 
 #prompt-text { font-family: Georgia, serif; font-style: italic; font-size: 1.05rem; }
+#prompt-text.muted { color: var(--muted); font-style: normal; }
+
+.prompt-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* "no prompt" picked: the toggle reads as active like the other pills */
+.ghost-btn.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    color: var(--ink);
+}
+
+.ghost-btn:disabled { opacity: 0.4; cursor: default; }
+.ghost-btn:disabled:hover { color: var(--muted); border-color: var(--border); }
 
 .difficulty {
     display: flex;
@@ -296,6 +314,28 @@ body {
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
+}
+
+/* the written text, shown on every outcome screen so the session's
+ * words can actually be read (jam report #4) — wraps like the editor,
+ * scrolls when long, and prints in the page's serif voice */
+.result-text {
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    line-height: 1.55;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    width: 100%;
+    max-width: 560px;
+    max-height: 40vh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
 }
 
 /* ── snooze chip ───────────────────────────────────────────────── */

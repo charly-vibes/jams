@@ -275,6 +275,21 @@ function appHandler() {
     };
 }
 
+// ── blind mode mask ─────────────────────────────────────────
+
+// Blind mode: same length, same newlines — every VISIBLE char is a
+// middot, whitespace (spaces, tabs) keeps its natural width so the
+// masked page still reads as a page (jam report #1: spaces used to show
+// as dots). Deliberately per-UTF-16-code-unit, NOT per grapheme cluster:
+// a surrogate-pair character (most emoji) shows as two middots instead
+// of one, but shown.length stays exactly s.text.length, so all index
+// math (cursor, selection, wrap) stays exact. Segmenting by grapheme
+// would shorten the masked string and silently desync the cursor from
+// the real text — cosmetic correctness is not worth that regression.
+function maskText(text) {
+    return text.replace(/\S/g, "·");
+}
+
 // ── the view: the writing screen, pure over state ───────────────────
 
 function countWords(t) {
@@ -343,16 +358,9 @@ function editorView(backend) {
             button("give up", () => [["give-up"]]),
         ]);
 
-        // blind mode: same length, same newlines — every visible char is a
-        // middot, so all index math (cursor, selection, wrap) stays exact.
-        // Deliberately per-UTF-16-code-unit, NOT per grapheme cluster: a
-        // surrogate-pair character (most emoji) shows as two middots
-        // instead of one, but shown.length stays exactly s.text.length, so
-        // indices computed against the masked view still address the real
-        // text correctly. Segmenting by grapheme would shorten the masked
-        // string and silently desync the cursor from the real text —
-        // cosmetic correctness is not worth that regression.
-        const shown = s.blind && s.text ? s.text.replace(/[^\n]/g, "·") : s.text;
+        // blind mode: maskText keeps whitespace as whitespace (report #1)
+        // and the length contract intact
+        const shown = s.blind && s.text ? maskText(s.text) : s.text;
 
         const editor = textarea({
             text: shown,
@@ -541,6 +549,17 @@ const snoozeChip = document.getElementById("snooze-chip");
 let prompts = [...PROMPTS].sort(() => Math.random() - 0.5);
 let promptIdx = 0;
 let currentPrompt = "";
+let promptOff = false;   // "no prompt" picked: start with an empty page
+
+function renderPrompt() {
+    if (promptOff) {
+        promptTextEl.textContent = "— writing without a prompt —";
+        promptTextEl.classList.add("muted");
+    } else {
+        promptTextEl.textContent = "“" + currentPrompt + "”";
+        promptTextEl.classList.remove("muted");
+    }
+}
 
 function nextPrompt() {
     if (promptIdx >= prompts.length) {
@@ -548,7 +567,7 @@ function nextPrompt() {
         promptIdx = 0;
     }
     currentPrompt = prompts[promptIdx++];
-    promptTextEl.textContent = "“" + currentPrompt + "”";
+    renderPrompt();
 }
 
 // outcome: "failed" (grace spent), "done" (gave up), "complete" (goal met)
@@ -571,6 +590,11 @@ function showResult(outcome) {
     document.getElementById("result-copy").textContent = copies[outcome];
     document.getElementById("result-stats").textContent =
         `${words} word${words === 1 ? "" : "s"} written · ${secs}s${s.blind ? " · blind" : ""}`;
+    // the session's words, readable on every outcome (report #4): the
+    // REAL text — blind mode never touched it — wraps and scrolls here
+    const resultTextEl = document.getElementById("result-text");
+    resultTextEl.textContent = text;
+    resultTextEl.hidden = text.length === 0;
     document.getElementById("download-btn").onclick = () => downloadText(text);
     document.getElementById("copy-btn").onclick = async () => {
         try { await navigator.clipboard.writeText(text); } catch { /* best effort */ }
@@ -592,7 +616,7 @@ function beginWriting() {
     resultEl.classList.add("hidden");
     seenPhase = "writing";
     seenSnoozes = 0;
-    dispatch(["start", { prompt: currentPrompt, blind: blindMode, goalType, goalValue }]);
+    dispatch(["start", { prompt: promptOff ? "" : currentPrompt, blind: blindMode, goalType, goalValue }]);
     handle.flush();
     sessionStart = performance.now();
     activeWritingMs = 0;
@@ -677,7 +701,18 @@ async function boot() {
     }
     updateStartButton();
 
-    document.getElementById("shuffle-btn").addEventListener("click", nextPrompt);
+    const shuffleBtn = document.getElementById("shuffle-btn");
+    shuffleBtn.addEventListener("click", nextPrompt);
+    // prompt is optional (report #3): "no prompt" starts from a blank
+    // page; shuffle is meaningless while off and re-arms when toggled back
+    const noPromptBtn = document.getElementById("no-prompt-btn");
+    noPromptBtn.addEventListener("click", () => {
+        promptOff = !promptOff;
+        noPromptBtn.classList.toggle("active", promptOff);
+        noPromptBtn.setAttribute("aria-pressed", String(promptOff));
+        shuffleBtn.disabled = promptOff;
+        renderPrompt();
+    });
     startBtn.addEventListener("click", beginWriting);
     document.getElementById("again-btn").addEventListener("click", () => {
         resultEl.classList.add("hidden");

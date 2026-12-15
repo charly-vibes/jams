@@ -12,11 +12,15 @@ scheme-aware.
 ## Features
 
 - Writing prompts: a corpus of prompts, shuffled; the active prompt is shown
-  above the editor while writing.
+  above the editor while writing. The prompt is optional — a "no prompt"
+  toggle on the landing screen starts from a blank page (shuffle is
+  disabled while it is on).
 - Difficulty: Chill (10 s grace), Brave (5 s), Insane (3 s). Independent
   of difficulty, a "hide text while writing" toggle masks every typed
-  character as a middot (same length, same newlines, so cursor math is
-  exact) — combinable with any difficulty.
+  VISIBLE character as a middot; whitespace (spaces, tabs) keeps its
+  natural width so the masked page still reads as a page, and newlines
+  are untouched — same length either way, so cursor math is exact —
+  combinable with any difficulty.
 - Goal type (Words/Time) requires picking a value before Start writing
   is enabled; picking a type with no value no longer silently starts a
   goal-less session.
@@ -31,6 +35,10 @@ scheme-aware.
 - Snooze: pauses the countdown for 5 s (max 2 per session); afterwards a
   fresh grace period starts.
 - Give up: ends the session keeping the text; download/copy enabled.
+- Result screens (any outcome): the written text is shown in full — a
+  read-only pre-wrapped panel between the stats and the actions — so the
+  session's words can be read without downloading; hidden when empty.
+  Downloads and word counts always reflect the real text.
 - Failure screen: "the void ate your words" — word count, elapsed seconds
   and download/copy of the text written so far.
 - Goal (fulfillment): optional, chosen on the landing screen — Free (no
@@ -65,10 +73,12 @@ scheme-aware.
 - Snoozing pauses the countdown for 5 s, then restarts a fresh grace.
 - Failure screen (text kept, downloadable).
 - Give up → done screen with the current text downloadable.
-- Blind mode renders the buffer as middots while the state text stays
-  real; downloads and word counts always reflect the real text.
+- Blind mode renders the buffer via maskText: every visible character is
+  a middot, whitespace stays whitespace; the state text stays real;
+  downloads and word counts always reflect the real text.
 - Goal reached → "complete" screen, distinct copy from give-up ("done")
-  and grace failure ("failed"); same download/copy affordances.
+  and grace failure ("failed"); same download/copy affordances; the
+  written text shown in full on every outcome screen.
 - Resize → the surface remounts over the same state cell; text re-wraps to
   the new width.
 
@@ -76,4 +86,11 @@ scheme-aware.
 
 - The textarea's selection highlight and cursor stay tambor's literal
   colors (they are component constants, not ambient roles).
+- VENDOR PATCH (textarea.js): the frame sizes itself from the label's
+  measured box and the cursor/selection overlays are clamped to it —
+  overlays sit at character-index coordinates, so unclamped they
+  inflated the drawn surface's width once the cursor index passed the
+  widest line's pixel width (~100 words): the box visibly grew to the
+  right while the text kept its wrapped size. The overlays now park at
+  the box edge; painting them at true glyph positions remains undone.
 - Hard-wrapped text is what gets downloaded; wrapping inserts newlines.

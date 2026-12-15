@@ -66,15 +66,26 @@ export function textareaBody(props) {
     const t = props.text ?? "";
     const extra = props.state;
     const focused = isFocused(props.focus, props.textPath);
+    // The overlays sit at character-index coordinates while the box is
+    // measured in pixels: left unclamped, bounds(body) inflates once the
+    // cursor index passes the text's pixel width, and the frame — with it
+    // the whole drawn surface — grew to the right on every keystroke
+    // (dangerous-writing jam report: "width starts growing after ~100
+    // words"). Clamping to the label's measured box keeps bounds honest;
+    // at corpus geometry (1 char = 1 cell) it is a no-op, and the painted
+    // overlays park at the box edge instead of escaping the frame.
+    const [lw] = bounds([label(t)]);
     const nodes = [];
     const range = selectionRange(extra);
     if (range) {
         const [start, end] = range;
-        nodes.push(translate(start, 0, withColor(SELECTION_HIGHLIGHT, rectangle(end - start, 1))));
+        const x = Math.min(start, lw);
+        const w = Math.max(0, Math.min(end, lw) - x);
+        nodes.push(translate(x, 0, withColor(SELECTION_HIGHLIGHT, rectangle(w, 1))));
     }
     nodes.push(label(t));
     if (focused) {
-        nodes.push(translate(extra.cursor, 0, withColor(CURSOR_COLOR, rectangle(1, 1))));
+        nodes.push(translate(Math.min(extra.cursor, lw), 0, withColor(CURSOR_COLOR, rectangle(1, 1))));
     }
     return nodes;
 }
@@ -92,7 +103,15 @@ export function textarea(props) {
     const padX = props.variant === "light" ? 0 : 5;
     const padY = props.variant === "light" ? 0 : 2;
     const body = textareaBody(props);
-    const [bw, bh] = bounds(body);
+    // The frame wraps the TEXT box, not the body overlays: the selection
+    // and cursor rectangles sit at character-index coordinates (1 char =
+    // 1 unit), so bounds(body) inflates once the cursor index passes the
+    // widest line's pixel width — the frame, and with it the whole drawn
+    // surface, grew to the right on every keystroke (dangerous-writing
+    // jam report: "width starts growing after ~100 words"). The label is
+    // the honest box; the overlays keep painting but no longer drive
+    // layout bounds.
+    const [bw, bh] = bounds([label(t)]);
     const frame = textareaFrame(props.variant, body, bw, bh, padX, padY);
     const c = {
         props,
